@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nashville Number System Cipher Wheel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>Nashville Number System Cipher Wheel</h1>
+        <p>
+          Drag either ring or use the arrow buttons to explore major keys,
+          scale tones, and diatonic triads.
+        </p>
+      </header>
+
+      <section class="wheel-panel" aria-label="Interactive Nashville wheel">
+        <div class="wheel-wrap">
+          <svg
+            id="wheel-svg"
+            viewBox="0 0 500 500"
+            role="img"
+            aria-label="Concentric Nashville Number System wheel"
+          >
+            <g id="outer-ring"></g>
+            <g id="inner-ring"></g>
+            <circle class="center-cap" cx="250" cy="250" r="52"></circle>
+          </svg>
+        </div>
+
+        <div class="controls">
+          <section class="control-block" aria-label="Outer ring controls">
+            <h2>Outer Chromatic Ring</h2>
+            <div class="button-row">
+              <button id="outer-left" type="button" aria-label="Rotate outer ring left">
+                &#x25C0;
+              </button>
+              <button id="outer-right" type="button" aria-label="Rotate outer ring right">
+                &#x25B6;
+              </button>
+            </div>
+          </section>
+
+          <section class="control-block" aria-label="Inner ring controls">
+            <h2>Inner Major-Scale Ring</h2>
+            <div class="button-row">
+              <button id="inner-left" type="button" aria-label="Rotate inner ring left">
+                &#x25C0;
+              </button>
+              <button id="inner-right" type="button" aria-label="Rotate inner ring right">
+                &#x25B6;
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="readout" aria-live="polite">
+        <h2 id="selected-key">A Major</h2>
+        <p id="selected-scale"></p>
+        <div class="spelling-toggle" aria-label="Enharmonic key spelling">
+          <span id="spelling-hint">Enharmonic spelling</span>
+          <div class="spelling-buttons">
+            <button id="spelling-sharp" class="toggle-button" type="button" aria-pressed="false">
+              Sharp
+            </button>
+            <button id="spelling-flat" class="toggle-button" type="button" aria-pressed="false">
+              Flat
+            </button>
+          </div>
+        </div>
+        <ul id="selected-chords" class="chord-list"></ul>
+      </section>
+    </main>
+  </body>
+</html>

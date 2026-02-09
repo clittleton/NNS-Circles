@@ -13,9 +13,31 @@ const CHROMATIC_NOTES = [
   "G#/Ab",
 ];
 
-const SHARP_NOTES = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"];
-const FLAT_NOTES = ["A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab"];
 const FLAT_KEY_TONICS = new Set([1, 6, 8, 11]);
+const LETTER_SEQUENCE = ["A", "B", "C", "D", "E", "F", "G"];
+const NATURAL_PITCH_CLASS = {
+  C: 0,
+  D: 2,
+  E: 4,
+  F: 5,
+  G: 7,
+  A: 9,
+  B: 11,
+};
+const ENHARMONIC_TONIC_BY_INDEX = {
+  0: { sharp: "A", flat: "A" },
+  1: { sharp: "A#", flat: "Bb" },
+  2: { sharp: "B", flat: "B" },
+  3: { sharp: "C", flat: "C" },
+  4: { sharp: "C#", flat: "Db" },
+  5: { sharp: "D", flat: "D" },
+  6: { sharp: "D#", flat: "Eb" },
+  7: { sharp: "E", flat: "E" },
+  8: { sharp: "F", flat: "F" },
+  9: { sharp: "F#", flat: "Gb" },
+  10: { sharp: "G", flat: "G" },
+  11: { sharp: "G#", flat: "Ab" },
+};
 
 const MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11];
 const DIATONIC_QUALITIES = ["", "m", "m", "", "", "m", "dim"];
@@ -318,10 +340,9 @@ function deriveKeyData(outerSteps, innerSteps) {
     accidentalMode = preferred;
   }
 
-  const noteSet = accidentalMode === "flat" ? FLAT_NOTES : SHARP_NOTES;
-
-  const scaleNoteIndexes = MAJOR_INTERVALS.map((interval) => mod(tonicIndex + interval, 12));
-  const scaleNotes = scaleNoteIndexes.map((index) => noteSet[index]);
+  const tonicSpelling = ENHARMONIC_TONIC_BY_INDEX[tonicIndex][accidentalMode];
+  const tonicPitchClass = wheelIndexToPitchClass(tonicIndex);
+  const scaleNotes = spellMajorScale(tonicSpelling, tonicPitchClass);
   const scaleChords = scaleNotes.map(
     (note, index) => `${index + 1}: ${note}${DIATONIC_QUALITIES[index]}`
   );
@@ -346,6 +367,59 @@ function formatDegreeLabel(degree) {
     return `${degree}\u00B0`;
   }
   return String(degree);
+}
+
+function wheelIndexToPitchClass(index) {
+  // Wheel index is A-based (A=0). Pitch class math here is C-based (C=0).
+  return mod(index + 9, 12);
+}
+
+function spellMajorScale(tonicSpelling, tonicPitchClass) {
+  const tonicLetter = tonicSpelling[0];
+  const tonicLetterIndex = LETTER_SEQUENCE.indexOf(tonicLetter);
+
+  return MAJOR_INTERVALS.map((interval, degreeIndex) => {
+    const targetPitchClass = mod(tonicPitchClass + interval, 12);
+    const letter = LETTER_SEQUENCE[mod(tonicLetterIndex + degreeIndex, 7)];
+    const naturalPitchClass = NATURAL_PITCH_CLASS[letter];
+    const accidentalDelta = pitchClassDelta(targetPitchClass, naturalPitchClass);
+    return `${letter}${accidentalFromDelta(accidentalDelta)}`;
+  });
+}
+
+function pitchClassDelta(targetPitchClass, naturalPitchClass) {
+  const candidates = [
+    targetPitchClass - naturalPitchClass,
+    targetPitchClass - naturalPitchClass + 12,
+    targetPitchClass - naturalPitchClass - 12,
+  ];
+  let best = candidates[0];
+  for (let i = 1; i < candidates.length; i += 1) {
+    const current = candidates[i];
+    if (Math.abs(current) < Math.abs(best)) {
+      best = current;
+    }
+  }
+  return best;
+}
+
+function accidentalFromDelta(delta) {
+  if (delta === 0) {
+    return "";
+  }
+  if (delta === 1) {
+    return "#";
+  }
+  if (delta === 2) {
+    return "##";
+  }
+  if (delta === -1) {
+    return "b";
+  }
+  if (delta === -2) {
+    return "bb";
+  }
+  return "";
 }
 
 function applyLabelCounterRotation(labels, angle) {
@@ -456,6 +530,18 @@ function runSelfChecks() {
 
   const innerPlus = deriveKeyData(0, 1);
   assert(innerPlus.tonicIndex === 1, "Inner +1 should move tonic up one semitone");
+  assert(
+    innerPlus.scaleNotes.join(" ") === "Bb C D Eb F G A",
+    "Default semitone 1 key should spell as Bb major"
+  );
+
+  state.preferredAccidental = "sharp";
+  const aSharp = deriveKeyData(0, 1);
+  assert(
+    aSharp.scaleNotes.join(" ") === "A# B# C## D# E# F## G##",
+    "A# major should use correct rare enharmonic spelling"
+  );
+  state.preferredAccidental = null;
 
   for (let i = 0; i < 12; i += 1) {
     const data = deriveKeyData(0, i);

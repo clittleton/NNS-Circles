@@ -12,6 +12,7 @@ Interactive Nashville Number System teaching wheel for classroom use.
 - Students can rotate either ring by dragging directly on the wheel.
 - Left/right step buttons provide an accessibility-friendly fallback.
 - Enharmonic keys include a sharp/flat spelling toggle (for example `A#` vs `Bb`).
+- Rare sharp/flat spellings are theoretically correct (example: `A# major` shows `B#`, `C##`, `F##`).
 - Readout below the wheel shows:
   - selected major key
   - the 7 scale notes
